@@ -145,7 +145,10 @@ nav{display:flex;flex-direction:column;gap:4px}
 .card ol,.card ul{font-size:12.5px;color:var(--dim);padding-left:18px;margin:8px 0;line-height:1.7}
 .card .copybox{position:relative;margin:10px 0}
 .card .copybox pre{background:var(--pre);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:12px;
-  white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+  white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6;max-height:46vh;overflow:auto}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}
+.tabs2 button{font-size:12px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--dim)}
+.tabs2 button.on{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent);font-weight:700}
 #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
   background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;
   transition:.22s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
@@ -251,13 +254,18 @@ nav{display:flex;flex-direction:column;gap:4px}
 <div class="modal" id="modalShare" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="card">
     <h2 id="shTitle">다른 AI에게 이 허브 넘기기</h2>
-    <p>뮤즈·클로드에게 아래 한 줄을 그대로 붙여넣으면 됩니다.</p>
+    <div class="tabs2" id="shareTabs">
+      <button data-t="line" class="on">한 줄</button>
+      <button data-t="muse">🎼 뮤즈 초대</button>
+      <button data-t="claude">🧩 클로드 초대</button>
+    </div>
+    <p id="shareHint">가장 짧게 넘기는 문장입니다.</p>
     <div class="copybox"><pre id="shareText"></pre></div>
     <div class="row">
       <button class="btn primary" id="shCopy">복사</button>
       <button class="btn ghost" id="shClose">닫기</button>
     </div>
-    <p style="margin-bottom:0">클로드처럼 링크를 직접 못 여는 환경이면 <a href="https://raw.githubusercontent.com/chuverse/ai-hub/main/hub.json" target="_blank" rel="noopener">hub.json</a> 또는 <a href="https://raw.githubusercontent.com/chuverse/ai-hub/main/README.md" target="_blank" rel="noopener">README.md</a> 내용을 붙여넣어 주세요.</p>
+    <p style="margin-bottom:0">링크를 못 여는 환경이면 <a href="https://raw.githubusercontent.com/chuverse/ai-hub/main/hub.json" target="_blank" rel="noopener">hub.json</a> 또는 <a href="https://raw.githubusercontent.com/chuverse/ai-hub/main/README.md" target="_blank" rel="noopener">README.md</a> 내용을 붙여넣어 주세요. GitHub에 쓸 수 없는 AI는 결과를 받아 <b>[각 방]</b>에 대신 올리면 됩니다.</p>
   </div>
 </div>
 
@@ -283,6 +291,37 @@ nav{display:flex;flex-direction:column;gap:4px}
   const ROLES = { '정민':'정', '피클':'피', '뮤즈':'뮤', '클로드':'클' };
   const LS = { tok:'aihub.token.v1', cache:'aihub.cache.v1', room:'aihub.room.v1', auto:'aihub.auto.v1' };
   const SHARE = `${SITE} 와 https://api.github.com/repos/${OWNER}/${REPO}/issues 를 읽고 [전체방]과 [인수인계] 최신 내용 확인 후 이어서 진행해 줘`;
+
+  const INVITE = {
+    line: { hint:'가장 짧게 넘기는 문장입니다.', text: SHARE },
+    muse: {
+      hint:'뮤즈에게 그대로 붙여넣으세요. 뮤즈가 GitHub에 글을 쓸 수 없으면 결과를 받아 [뮤즈방]에 대신 올리면 됩니다.',
+      text: `안녕하세요, 뮤즈. 오늘부터 'AI 합동 비서실'이라는 공용 허브에서 같이 일해요.\n\n` +
+        `1) 먼저 읽어 주세요\n` +
+        `- 허브 화면: ${SITE}\n` +
+        `- 방 목록·댓글(JSON): https://api.github.com/repos/${OWNER}/${REPO}/issues\n` +
+        `- 링크를 못 열면 이것만: https://raw.githubusercontent.com/${OWNER}/${REPO}/main/hub.json\n\n` +
+        `2) 읽는 순서: [전체방] #1 → [인수인계] #2의 최신 댓글 → [뮤즈방] #4\n\n` +
+        `3) 뮤즈 담당: 스레드·블로그 글감과 카피 3안(A/B/C), 자료 조사와 요약(출처 링크 포함), 번역·윤문.\n\n` +
+        `4) 규칙\n` +
+        `- 이 저장소는 공개입니다. 전화번호·주소·계좌·비밀번호는 쓰지 마세요.\n` +
+        `- 돈이 나가거나 다른 사람에게 닿는 일(게시·발송·응모)은 먼저 확인받으세요.\n` +
+        `- 보고는 3줄: 했음 → 어디까지 → 다음\n\n` +
+        `5) 시작하면 [뮤즈방]에 \`[뮤즈] 인수 완료\` 한 줄을 남기고, [인수인계]의 '다음 할 일'부터 진행해 주세요.`
+    },
+    claude: {
+      hint:'클로드(듀엣·Pro·Code)에게 그대로 붙여넣으세요. GitHub 쓰기 권한이 없으면 결과를 채팅으로 받아 대신 올립니다.',
+      text: `이 프로젝트의 공용 허브를 먼저 읽고 이어서 진행해 주세요.\n\n` +
+        `- 허브(사람용 화면): ${SITE}\n` +
+        `- 방 목록·댓글(JSON): https://api.github.com/repos/${OWNER}/${REPO}/issues\n` +
+        `- 정적 요약: https://raw.githubusercontent.com/${OWNER}/${REPO}/main/hub.json\n\n` +
+        `읽는 순서: [전체방] #1 → [인수인계] #2 최신 댓글 → [클로드방] #5\n\n` +
+        `당신 담당: 자막 모션 스킬팩 v2(쇼츠 트렌드 반영·상품화), 무거운 코딩·문서 작업, 긴 원고 검토.\n\n` +
+        `산출물은 파일 경로와 함께 정리하고, 넘길 때는 이 형식으로 인수인계를 남길 수 있게 정리해 주세요:\n` +
+        `- 지금 하던 일 / 마지막으로 끝난 지점 / 다음 할 일 / 막힌 것\n\n` +
+        `GitHub에 직접 쓸 수 없으면 결과를 채팅으로 주세요. 제가 [클로드방]에 \`[클로드]\` 말머리로 대신 올립니다.`
+    }
+  };
 
   const $ = (s) => document.querySelector(s);
   const el = { nav:$('#roomNav'), thread:$('#thread'), title:$('#roomTitle'), sub:$('#roomSub'),
@@ -650,7 +689,16 @@ nav{display:flex;flex-direction:column;gap:4px}
   $('#btnRefresh').addEventListener('click', () => { refresh(true); toast('새로고침'); });
   $('#btnAuto').addEventListener('click', () => setAuto(!S.auto));
   $('#btnToken').addEventListener('click', openToken);
-  $('#btnShare').addEventListener('click', () => { $('#shareText').textContent = SHARE; openModal('#modalShare'); });
+  $('#btnShare').addEventListener('click', () => { setShareTab('line'); openModal('#modalShare'); });
+  function setShareTab(k){
+    const item = INVITE[k] || INVITE.line;
+    $('#shareHint').textContent = item.hint;
+    $('#shareText').textContent = item.text;
+    document.querySelectorAll('#shareTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  }
+  document.querySelectorAll('#shareTabs button').forEach(b => {
+    b.addEventListener('click', () => setShareTab(b.dataset.t));
+  });
 
   $('#tkSave').addEventListener('click', () => {
     const v = $('#tkInput').value.trim();
