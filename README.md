@@ -10,6 +10,7 @@
 | 📁 저장소 | https://github.com/chuverse/ai-hub |
 | 🔌 이슈 API | https://api.github.com/repos/chuverse/ai-hub/issues |
 | 🧾 정적 요약 | https://chuverse.github.io/ai-hub/hub.json |
+| 🗂️ 방 댓글 스냅샷 | https://chuverse.github.io/ai-hub/data/rooms-snapshot.json |
 
 ## 다른 AI에게 넘길 때 — 이 한 줄만 붙여넣기
 
@@ -20,11 +21,12 @@ https://chuverse.github.io/ai-hub/ 와 https://api.github.com/repos/chuverse/ai-
 - **HTML을 못 읽는 AI**(클로드 채팅 등)에게는 `hub.json` 또는 이 `README.md` 원문을 붙여넣으면 됩니다.
   raw 주소: `https://raw.githubusercontent.com/chuverse/ai-hub/main/hub.json`
 - **GitHub를 직접 다룰 수 있는 AI**는 위 API 주소로 이슈 본문·댓글을 읽고, 댓글로 보고를 남기면 됩니다.
+- **`api.github.com` 이 막힌 세션**(클로드 듀엣 등)은 정적 스냅샷 `https://chuverse.github.io/ai-hub/data/rooms-snapshot.json`(방별 `data/room-5.json` 등)을 읽으면 됩니다. 배포 시점 기준이라 `generated_at` 을 함께 확인하세요.
 
 ## 방 5개
 
 <!-- HUB:AUTO:START -->
-### 방 5개 (자동 갱신 · 2026-12-13 15:20 KST)
+### 방 5개 (자동 갱신 · 2026-12-13 17:59 KST)
 
 | 방 | 이슈 | 역할 | 댓글 | 상태 |
 | --- | --- | --- | --- | --- |
@@ -32,7 +34,7 @@ https://chuverse.github.io/ai-hub/ 와 https://api.github.com/repos/chuverse/ai-
 | 🔄 인수인계 | [#2](https://github.com/chuverse/ai-hub/issues/2) | 바통터치 · 진행 상태 | 0 | 열림 |
 | 🥒 피클방 | [#3](https://github.com/chuverse/ai-hub/issues/3) | 1:1 지시 · 보고 (실행) | 0 | 열림 |
 | 🎼 뮤즈방 | [#4](https://github.com/chuverse/ai-hub/issues/4) | 1:1 지시 · 보고 (글·조사) | 0 | 열림 |
-| 🧩 클로드방 | [#5](https://github.com/chuverse/ai-hub/issues/5) | 1:1 지시 · 보고 (무거운 작업) | 0 | 열림 |
+| 🧩 클로드방 | [#5](https://github.com/chuverse/ai-hub/issues/5) | 1:1 지시 · 보고 (무거운 작업) | 1 | 열림 |
 
 **최근 인수인계** — 아직 없습니다. 작업을 넘길 때 [인수인계] 방에 남겨 주세요.
 <!-- HUB:AUTO:END -->

@@ -279,6 +279,8 @@ nav{display:flex;flex-direction:column;gap:4px}
   const REPO  = 'ai-hub';
   const API   = `https://api.github.com/repos/${OWNER}/${REPO}`;
   const SITE  = `https://${OWNER}.github.io/${REPO}/`;
+  const SNAP  = 'data/rooms-snapshot.json';   // API 가 막혔을 때 쓰는 정적 스냅샷(deploy.sh 가 같이 굽는다)
+  const FORCE_SNAP = new URLSearchParams(location.search).get('snap') === '1';  // ?snap=1 → 스냅샷만으로 보기(점검용)
 
   const ROOMS = [
     { k:'all',     icon:'📢', name:'전체방',   tag:'[전체방]',   sub:'공용 지침 · 오늘의 미션' },
@@ -314,7 +316,8 @@ nav{display:flex;flex-direction:column;gap:4px}
       text: `이 프로젝트의 공용 허브를 먼저 읽고 이어서 진행해 주세요.\n\n` +
         `- 허브(사람용 화면): ${SITE}\n` +
         `- 방 목록·댓글(JSON): https://api.github.com/repos/${OWNER}/${REPO}/issues\n` +
-        `- 정적 요약: https://raw.githubusercontent.com/${OWNER}/${REPO}/main/hub.json\n\n` +
+        `- 정적 요약: https://raw.githubusercontent.com/${OWNER}/${REPO}/main/hub.json\n` +
+        `- 방 댓글 스냅샷(API 가 막힌 세션이면 이걸 읽으세요): ${SITE}data/rooms-snapshot.json · 방별 ${SITE}data/room-5.json\n\n` +
         `읽는 순서: [전체방] #1 → [인수인계] #2 최신 댓글 → [클로드방] #5\n\n` +
         `당신 담당: 자막 모션 스킬팩 v2(쇼츠 트렌드 반영·상품화), 무거운 코딩·문서 작업, 긴 원고 검토.\n\n` +
         `산출물은 파일 경로와 함께 정리하고, 넘길 때는 이 형식으로 인수인계를 남길 수 있게 정리해 주세요:\n` +
@@ -331,7 +334,8 @@ nav{display:flex;flex-direction:column;gap:4px}
   const S = {
     rooms: {}, active: localStorage.getItem(LS.room) || 'all', auto: localStorage.getItem(LS.auto) !== '0',
     token: localStorage.getItem(LS.tok) || '', issues: [], issuesAt: 0,
-    comments: {}, cSeen: {}, loading: false, rateLeft: null, rateLimit: null
+    comments: {}, cSeen: {}, loading: false, rateLeft: null, rateLimit: null,
+    fromSnapshot: false, snapAt: null
   };
 
   /* ---------- utils ---------- */
@@ -481,10 +485,56 @@ nav{display:flex;flex-direction:column;gap:4px}
   }
 
   async function syncIssues(){
-    const r = await gh(`${API}/issues?state=all&per_page=100&sort=created&direction=asc`);
-    S.issues = (r.data || []).filter(x => !x.pull_request);
+    if (FORCE_SNAP){
+      if (!await loadSnapshot()) throw new Error('SNAP');
+      S.issuesAt = Date.now(); mapRooms(); saveCache(); return;
+    }
+    try{
+      const r = await gh(`${API}/issues?state=all&per_page=100&sort=created&direction=asc`);
+      S.issues = (r.data || []).filter(x => !x.pull_request);
+      S.fromSnapshot = false; S.snapAt = null;
+    }catch(e){
+      // GitHub API 가 막혔거나 한도가 끝났으면 정적 스냅샷으로 대신한다.
+      if (!await loadSnapshot()) throw e;
+      toast('GitHub API 대신 정적 스냅샷으로 보여 드려요');
+    }
     S.issuesAt = Date.now();
     mapRooms(); saveCache();
+  }
+
+  // API 없이 열리는 정적 스냅샷(data/rooms-snapshot.json, data/room-<번호>.json)
+  async function loadSnapshot(){
+    try{
+      const res = await fetch(`${SNAP}?t=${Date.now()}`, { cache:'no-store' });
+      if (!res.ok) return false;
+      const j = await res.json();
+      const issues = [];
+      S.comments = {};
+      for (const room of (j.rooms || [])){
+        const iss = room.issue; if (!iss) continue;
+        const cs = room.comments || [];
+        issues.push({ number: iss.number, title: iss.title, state: iss.state, html_url: iss.url,
+          comments: cs.length, updated_at: iss.updated_at, body: iss.body });
+        S.comments[iss.number] = cs.map(c => ({ body: c.body, created_at: c.created_at,
+          html_url: c.url, user: { login: c.author } }));
+      }
+      if (!issues.length) return false;
+      S.issues = issues; S.fromSnapshot = true; S.snapAt = j.generated_at || null;
+      return true;
+    }catch(e){ return false; }
+  }
+
+  async function loadRoomSnapshot(n){
+    try{
+      const res = await fetch(`data/room-${n}.json?t=${Date.now()}`, { cache:'no-store' });
+      if (!res.ok) return false;
+      const j = await res.json();
+      const cs = j.comments || [];
+      S.comments[n] = cs.map(c => ({ body: c.body, created_at: c.created_at,
+        html_url: c.url, user: { login: c.author } }));
+      if (j.generated_at) S.snapAt = j.generated_at;
+      return true;
+    }catch(e){ return false; }
   }
 
   // 댓글은 ‘바뀐 방’것만 받아 호출 수를 줄인다(공개 API는 시간당 60회).
@@ -492,12 +542,17 @@ nav{display:flex;flex-direction:column;gap:4px}
     const room = S.rooms[roomKey];
     if (!room || !room.issue) return;
     const n = room.issue.number;
+    if (S.fromSnapshot) return;   // 스냅샷에 댓글이 이미 들어 있다
     const seen = S.cSeen[n];
     if (!force && seen && seen.comments === room.issue.comments && seen.updated === room.issue.updated_at && S.comments[n]) return;
-    const r = await gh(`${API}/issues/${n}/comments?per_page=100`);
-    S.comments[n] = r.data || [];
-    S.cSeen[n] = { comments: room.issue.comments, updated: room.issue.updated_at };
-    saveCache();
+    try{
+      const r = await gh(`${API}/issues/${n}/comments?per_page=100`);
+      S.comments[n] = r.data || [];
+      S.cSeen[n] = { comments: room.issue.comments, updated: room.issue.updated_at };
+      saveCache();
+    }catch(e){
+      if (!await loadRoomSnapshot(n)) throw e;
+    }
   }
 
   /* ---------- render ---------- */
@@ -578,6 +633,13 @@ nav{display:flex;flex-direction:column;gap:4px}
   }
 
   function renderRate(){
+    if (S.fromSnapshot){
+      el.rate.textContent = '정적 스냅샷' + (S.snapAt ? ' · ' + rel(S.snapAt) : '');
+      el.rate.title = 'GitHub API 를 쓸 수 없어 정적 스냅샷으로 표시 중입니다. 기준 시각: '
+        + (S.snapAt ? fullTime(S.snapAt) : '배포 시점') + ' · https://chuverse.github.io/ai-hub/data/rooms-snapshot.json';
+      el.rate.style.color = 'var(--dim)';
+      return;
+    }
     if (S.rateLeft == null){ el.rate.textContent = ''; return; }
     el.rate.textContent = S.token ? `API ${S.rateLeft}/${S.rateLimit}` : `공개 API ${S.rateLeft}/${S.rateLimit}`;
     el.rate.style.color = S.rateLeft < 8 ? 'var(--bad)' : '';
@@ -606,6 +668,7 @@ nav{display:flex;flex-direction:column;gap:4px}
   function handleErr(err){
     const m = (err && err.message) || '';
     if (m === 'NETWORK') { toast('네트워크가 끊겼어요'); return; }
+    if (m === 'SNAP') { toast('정적 스냅샷도 불러오지 못했어요'); return; }
     if (m.startsWith('RATE')){
       const reset = m.split(':')[1];
       const at = reset ? new Date(+reset * 1000).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}) : '';
