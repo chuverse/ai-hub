@@ -31,12 +31,14 @@ ROOMS = [
 MISSION = [
     "스레드 @winning_share 성장 — 하루 4회 특가 레이더(08:00 · 12:30 · 18:00 · 21:00), 상품 글엔 상품 사진",
     "토스 쉐어링크 · 쿠팡 파트너스 단축 링크로 수익 연결",
-    "자막 모션 스킬팩 v2 상품화",
+    "자막 모션 스킬팩 새로 제작 — 피클 v1·v2 폐기, 클로드 듀엣이 9:16 쇼츠·16:9 유튜브용으로 처음부터, 상품화",
+    "방 스냅샷(정적 JSON) 갱신 — API 막힌 세션도 허브를 읽게",
     "무료 공모전·이벤트 응모와 마감 관리",
 ]
 INSTRUCTION = (
     f"{SITE} 와 https://api.github.com/repos/{OWNER}/{REPO}/issues 를 읽고 "
     "[전체방]과 [인수인계] 최신 내용 확인 후 이어서 진행해 줘"
+    f" (API 가 막히면 {SITE}data/rooms-snapshot.json)"
 )
 TOKEN = os.environ.get("HUB_API_TOKEN") or ""
 
@@ -130,6 +132,9 @@ def main():
         "site": SITE,
         "repo": f"https://github.com/{OWNER}/{REPO}",
         "api": f"{API}/issues",
+        "snapshot": f"{SITE}data/rooms-snapshot.json",
+        "snapshot_per_room": f"{SITE}data/room-<번호>.json",
+        "snapshot_note": "api.github.com 이 막힌 세션은 snapshot을 읽으면 됩니다(배포 시점 기준, generated_at 확인)",
         "instruction": INSTRUCTION,
         "updated_at": now_kst().isoformat(timespec="seconds"),
         "mission": MISSION,
