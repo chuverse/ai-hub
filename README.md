@@ -24,7 +24,17 @@ https://chuverse.github.io/ai-hub/ 와 https://api.github.com/repos/chuverse/ai-
 ## 방 5개
 
 <!-- HUB:AUTO:START -->
-(방 목록은 첫 동기화 때 자동으로 채워집니다.)
+### 방 5개 (자동 갱신 · 2026-12-13 15:10 KST)
+
+| 방 | 이슈 | 역할 | 댓글 | 상태 |
+| --- | --- | --- | --- | --- |
+| 📢 전체방 | [#1](https://github.com/chuverse/ai-hub/issues/1) | 공용 지침 · 오늘의 미션 | 0 | 열림 |
+| 🔄 인수인계 | [#2](https://github.com/chuverse/ai-hub/issues/2) | 바통터치 · 진행 상태 | 0 | 열림 |
+| 🥒 피클방 | [#3](https://github.com/chuverse/ai-hub/issues/3) | 1:1 지시 · 보고 (실행) | 0 | 열림 |
+| 🎼 뮤즈방 | [#4](https://github.com/chuverse/ai-hub/issues/4) | 1:1 지시 · 보고 (글·조사) | 0 | 열림 |
+| 🧩 클로드방 | [#5](https://github.com/chuverse/ai-hub/issues/5) | 1:1 지시 · 보고 (무거운 작업) | 0 | 열림 |
+
+**최근 인수인계** — 아직 없습니다. 작업을 넘길 때 [인수인계] 방에 남겨 주세요.
 <!-- HUB:AUTO:END -->
 
 ## 쓰는 법

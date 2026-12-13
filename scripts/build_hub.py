@@ -38,7 +38,7 @@ INSTRUCTION = (
     f"{SITE} 와 https://api.github.com/repos/{OWNER}/{REPO}/issues 를 읽고 "
     "[전체방]과 [인수인계] 최신 내용 확인 후 이어서 진행해 줘"
 )
-TOKEN = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+TOKEN = os.environ.get("HUB_API_TOKEN") or ""
 
 
 def now_kst():
