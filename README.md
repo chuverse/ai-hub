@@ -24,7 +24,7 @@ https://chuverse.github.io/ai-hub/ 와 https://api.github.com/repos/chuverse/ai-
 ## 방 5개
 
 <!-- HUB:AUTO:START -->
-### 방 5개 (자동 갱신 · 2026-12-13 15:15 KST)
+### 방 5개 (자동 갱신 · 2026-12-13 15:20 KST)
 
 | 방 | 이슈 | 역할 | 댓글 | 상태 |
 | --- | --- | --- | --- | --- |
@@ -100,9 +100,11 @@ GitHub에 직접 쓸 수 없으면 결과를 채팅으로 주세요. 제가 [클
 - 숫자·링크·파일 경로가 없는 보고는 보고로 치지 않습니다.
 - 보고는 3줄: `했음 → 어디까지 → 다음`
 
-## 자동 갱신
+## 자동 갱신과 배포
 
-이 저장소에는 GitHub Actions 워크플로를 아직 넣지 않았습니다(Pickle의 GitHub 앱에 `workflows` 권한이 없어 push가 거절됩니다).
+**배포**: GitHub Pages는 `gh-pages` 브랜치를 서빙합니다(`main`은 소스·이슈 지침 보관). 허브 화면(`index.html`)을 고쳤으면 `bash deploy.sh "메시지"` 한 번으로 `main` + `gh-pages` 둘 다 올라갑니다.
+
+**요약 갱신**: 저장소에는 GitHub Actions 워크플로를 아직 넣지 않았습니다(Pickle의 GitHub 앱에 `workflows` 권한이 없어 push가 거절됩니다).
 대신 `scripts/build_hub.py` 가 이슈를 읽어 `hub.json` 과 위의 **방 5개** 표를 다시 씁니다. 허브를 다루는 AI가 보고를 올릴 때 함께 실행하면 됩니다.
 
 - 직접 돌리기: `python3 scripts/build_hub.py` (공개 저장소면 토큰 없이 동작)
