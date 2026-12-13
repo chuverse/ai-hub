@@ -1,0 +1,27 @@
+{
+  "hub": "AI 합동 비서실",
+  "about": "피클·뮤즈·클로드가 같은 지침을 읽고 진행을 이어받는 공용 허브",
+  "site": "https://chuverse.github.io/ai-hub/",
+  "repo": "https://github.com/chuverse/ai-hub",
+  "api": "https://api.github.com/repos/chuverse/ai-hub/issues",
+  "instruction": "https://chuverse.github.io/ai-hub/ 와 https://api.github.com/repos/chuverse/ai-hub/issues 를 읽고 [전체방]과 [인수인계] 최신 내용 확인 후 이어서 진행해 줘",
+  "updated_at": null,
+  "mission": [
+    "스레드 @winning_share 성장 — 하루 4회 특가 레이더(08:00 · 12:30 · 18:00 · 21:00), 상품 글엔 상품 사진",
+    "토스 쉐어링크 · 쿠팡 파트너스 단축 링크로 수익 연결",
+    "자막 모션 스킬팩 v2 상품화",
+    "무료 공모전·이벤트 응모와 마감 관리"
+  ],
+  "rooms": [],
+  "latest_handoff": {
+    "updated_at": null,
+    "author": null,
+    "body": null,
+    "url": null
+  },
+  "rules": [
+    "공개 저장소 — 개인정보(전화번호·주소·계좌·비밀번호·토큰) 금지",
+    "돈이 나가는 일과 다른 사람에게 닿는 일은 정민님 확인 후",
+    "보고는 3줄: 했음 → 어디까지 → 다음"
+  ]
+}

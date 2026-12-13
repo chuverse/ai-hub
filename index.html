@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<title>🏢 AI 합동 비서실 — 피클 · 뮤즈 · 클로드</title>
+<meta name="description" content="피클·뮤즈·클로드가 한 곳에서 지침과 인수인계를 주고받는 공용 허브" />
+<style>
+:root{
+  --bg:#f5f6f8; --panel:#fff; --panel2:#fafbfc; --line:#e5e8ec; --txt:#15181d; --dim:#69707d;
+  --accent:#3b82f6; --pickle:#0e9f6e; --muse:#7c5cf0; --claude:#d97706; --me:#2563eb;
+  --bubble:#fff; --mine:#e9f1ff; --shadow:0 1px 2px rgba(16,24,40,.06), 0 10px 28px rgba(16,24,40,.07);
+  --pre:#f2f4f7; --ok:#0e9f6e; --warn:#d97706; --bad:#dc2626;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b0f14; --panel:#141a21; --panel2:#11171e; --line:#232d39; --txt:#e7edf4; --dim:#8b98a8;
+    --accent:#5b9cf8; --pickle:#34d399; --muse:#a78bfa; --claude:#fbbf24; --me:#60a5fa;
+    --bubble:#171f28; --mine:#132a45; --shadow:0 1px 2px rgba(0,0,0,.5); --pre:#0e141b;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171; }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;font-size:15px;line-height:1.55;}
+a{color:var(--accent);text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace}
+
+/* layout */
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);height:100dvh}
+
+/* sidebar */
+.side{display:flex;flex-direction:column;gap:10px;padding:14px 12px;
+  background:var(--panel);border-right:1px solid var(--line);min-width:0}
+.brand{display:flex;gap:10px;align-items:center;padding:6px 6px 12px}
+.brand .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;
+  background:linear-gradient(140deg,rgba(59,130,246,.16),rgba(124,92,240,.16));border:1px solid var(--line)}
+.brand b{display:block;font-size:15px;letter-spacing:-.2px}
+.brand small{color:var(--dim);font-size:11.5px}
+nav{display:flex;flex-direction:column;gap:4px}
+.room{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:11px;border:1px solid transparent;
+  background:transparent;text-align:left;width:100%;min-width:0}
+.room:hover{background:var(--panel2)}
+.room.on{background:var(--panel2);border-color:var(--line);box-shadow:var(--shadow)}
+.room .ic{font-size:15px;line-height:1}
+.room .nm{flex:1;min-width:0;font-weight:600;font-size:13.5px;letter-spacing:-.2px}
+.room .nm small{display:block;font-weight:400;font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room .ct{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--dim);flex:none}
+.dot.ok{background:var(--ok)} .dot.warn{background:var(--warn)} .dot.bad{background:var(--bad)}
+.sidefoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.sidefoot button,.sidefoot a{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel2);font-size:12.5px;color:var(--txt);width:100%;text-align:left}
+.sidefoot button:hover,.sidefoot a:hover{border-color:var(--accent)}
+.privacy{font-size:10.5px;color:var(--dim);line-height:1.5;padding:2px 6px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+.chead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--panel);
+  border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.chead h1{margin:0;font-size:16px;letter-spacing:-.3px;display:flex;align-items:center;gap:7px}
+.chead p{margin:1px 0 0;font-size:11.5px;color:var(--dim)}
+.chead .acts{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel2);font-size:12px;color:var(--txt);white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.on{background:rgba(59,130,246,.12);border-color:var(--accent);color:var(--accent)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--dim)}
+.rate{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums;padding:0 4px}
+
+#thread{flex:1;min-height:0;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px;
+  scroll-behavior:smooth;overscroll-behavior:contain}
+
+/* pinned guideline card */
+.pin{border:1px solid var(--line);background:var(--panel);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.pin>summary{list-style:none;cursor:pointer;padding:11px 13px;display:flex;align-items:center;gap:8px;font-size:12.5px;
+  color:var(--dim);border-bottom:1px solid var(--line);background:var(--panel2)}
+.pin>summary::-webkit-details-marker{display:none}
+.pin .tag{font-size:10.5px;padding:2px 6px;border-radius:6px;background:rgba(59,130,246,.13);color:var(--accent);font-weight:700}
+.pin .body{padding:14px 15px;font-size:13.5px;line-height:1.62}
+
+/* messages */
+.msg{display:flex;gap:9px;max-width:820px;width:100%}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800;
+  color:#fff;background:var(--dim);margin-top:2px}
+.av.정민{background:var(--me)} .av.피클{background:var(--pickle)} .av.뮤즈{background:var(--muse)} .av.클로드{background:var(--claude)}
+.wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
+.meta{display:flex;align-items:baseline;gap:7px;font-size:11px;color:var(--dim);padding:0 3px}
+.meta b{color:var(--txt);font-weight:700;font-size:12px}
+.msg.me .meta{justify-content:flex-end}
+.bub{background:var(--bubble);border:1px solid var(--line);border-radius:14px;padding:10px 13px;font-size:13.5px;
+  box-shadow:var(--shadow);word-break:break-word;overflow-wrap:anywhere}
+.msg.me .bub{background:var(--mine);border-color:rgba(59,130,246,.35);border-top-right-radius:5px}
+.msg:not(.me) .bub{border-top-left-radius:5px}
+.bub :where(b,strong){font-weight:700}
+.bub .h{display:block;margin:6px 0 2px;font-size:14px}
+.bub .li{display:block;padding-left:12px;text-indent:-12px}
+.bub .quote{display:block;padding:2px 0 2px 10px;border-left:3px solid var(--line);color:var(--dim)}
+.bub code{background:var(--pre);padding:1px 5px;border-radius:5px;font-size:12.5px}
+.bub .tw{overflow-x:auto;margin:8px 0}
+.bub table{border-collapse:collapse;font-size:12.5px;min-width:100%}
+.bub th,.bub td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top;white-space:nowrap}
+.bub th{background:var(--panel2);font-weight:700}
+.bub hr{border:none;border-top:1px solid var(--line);margin:10px 0}
+.bub pre{background:var(--pre);padding:10px 11px;border-radius:9px;overflow-x:auto;font-size:12px;line-height:1.5;
+  border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.bub pre code{background:none;padding:0}
+.bub a{text-decoration:underline;text-underline-offset:2px}
+.bub img{max-width:100%;border-radius:8px}
+
+.empty{margin:auto;text-align:center;color:var(--dim);font-size:13px;padding:40px 20px;max-width:460px}
+.empty .big{font-size:34px;display:block;margin-bottom:10px}
+
+/* composer */
+.compose{flex:none;border-top:1px solid var(--line);background:var(--panel);padding:9px 14px calc(9px + env(safe-area-inset-bottom))}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px}
+.tags button{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--dim)}
+.tags button:hover{color:var(--txt);border-color:var(--accent)}
+.crow{display:flex;gap:8px;align-items:flex-end}
+#input{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel2);
+  color:var(--txt);font:inherit;font-size:14px;line-height:1.5;max-height:150px;min-height:44px}
+#input:focus{outline:none;border-color:var(--accent)}
+#send{padding:11px 16px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:700;font-size:13.5px}
+#send:disabled{opacity:.45;cursor:not-allowed}
+.hint{margin:6px 2px 0;font-size:11px;color:var(--dim);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint a{font-size:11px}
+
+/* modal & toast */
+.modal{position:fixed;inset:0;background:rgba(6,10,16,.55);display:none;place-items:center;padding:18px;z-index:50;
+  backdrop-filter:blur(2px)}
+.modal.open{display:grid}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);
+  width:min(560px,100%);max-height:86dvh;overflow:auto;padding:18px}
+.card h2{margin:0 0 4px;font-size:16px;letter-spacing:-.3px}
+.card p{font-size:12.5px;color:var(--dim);margin:6px 0 12px;line-height:1.6}
+.card label{display:block;font-size:11.5px;color:var(--dim);margin:12px 0 4px}
+.card input,.card textarea{width:100%;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--txt);font:inherit;font-size:12.5px}
+.card .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.card .row .btn{flex:1;justify-content:center;padding:10px}
+.card .primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.card ol,.card ul{font-size:12.5px;color:var(--dim);padding-left:18px;margin:8px 0;line-height:1.7}
+.card .copybox{position:relative;margin:10px 0}
+.card .copybox pre{background:var(--pre);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:12px;
+  white-space:pre-wrap;word-break:break-word;margin:0;line-height:1.6}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:#111827;color:#fff;padding:10px 16px;border-radius:999px;font-size:12.5px;opacity:0;pointer-events:none;
+  transition:.22s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* mobile */
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .side{flex-direction:row;align-items:center;gap:8px;padding:8px 10px;border-right:none;border-bottom:1px solid var(--line);
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .brand{padding:0 4px 0 0;flex:none}
+  .brand .logo{width:32px;height:32px;font-size:17px}
+  .brand small{display:none}
+  .brand b{font-size:13px;white-space:nowrap}
+  nav{flex-direction:row;gap:6px;flex:none}
+  .room{width:auto;padding:8px 11px;border:1px solid var(--line);background:var(--panel2)}
+  .room .nm{font-size:12.5px}
+  .room .nm small{display:none}
+  .room .ct{display:none}
+  .sidefoot{margin:0;padding:0;border:none;flex-direction:row;flex:none}
+  .sidefoot button,.sidefoot a{width:auto;padding:8px 10px;font-size:12px}
+  .sidefoot .lbl{display:none}
+  .privacy{display:none}
+  .chead{padding:9px 12px}
+  .chead h1{font-size:14.5px}
+  #thread{padding:12px 12px 6px}
+  .msg{max-width:100%}
+  .av{width:26px;height:26px;border-radius:9px;font-size:12px}
+  .bub{font-size:13.5px}
+}
+@media (min-width:1100px){
+  #thread{padding:20px 28px 10px}
+  .chead{padding:14px 28px}
+  .compose{padding-left:28px;padding-right:28px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">🏢</div>
+      <div><b>AI 합동 비서실</b><small>피클 · 뮤즈 · 클로드</small></div>
+    </div>
+    <nav id="roomNav" aria-label="방 목록"></nav>
+    <div class="sidefoot">
+      <button id="btnShare" title="다른 AI에게 이 허브를 넘기는 문장 복사">🔗 <span class="lbl">다른 AI에게 전달</span></button>
+      <button id="btnToken" title="GitHub 토큰 설정">⚙️ <span class="lbl">토큰 설정</span></button>
+      <a id="repoLink" href="https://github.com/chuverse/ai-hub" target="_blank" rel="noopener">📁 <span class="lbl">저장소</span></a>
+    </div>
+    <p class="privacy">공개 저장소입니다. 전화번호·주소·비밀값은 쓰지 마세요.</p>
+  </aside>
+
+  <section class="chat">
+    <header class="chead">
+      <div>
+        <h1 id="roomTitle">불러오는 중…</h1>
+        <p id="roomSub">&nbsp;</p>
+      </div>
+      <div class="acts">
+        <span class="rate" id="rate"></span>
+        <button class="btn ghost" id="btnRefresh" title="지금 새로고침">↻</button>
+        <button class="btn on" id="btnAuto" title="30초마다 자동 새로고침">30초 자동</button>
+        <a class="btn" id="btnGitIssue" href="#" target="_blank" rel="noopener">GitHub에서 열기 ↗</a>
+      </div>
+    </header>
+
+    <main id="thread" aria-live="polite"></main>
+
+    <form class="compose" id="composer" autocomplete="off">
+      <div class="tags" id="tags"></div>
+      <div class="crow">
+        <textarea id="input" rows="1" placeholder="이 방에 남길 지시나 보고… (Ctrl/⌘+Enter 로 보내기)"></textarea>
+        <button id="send" type="submit">보내기</button>
+      </div>
+      <p class="hint" id="composeHint"></p>
+    </form>
+  </section>
+</div>
+
+<div class="modal" id="modalToken" role="dialog" aria-modal="true" aria-labelledby="tkTitle">
+  <div class="card">
+    <h2 id="tkTitle">GitHub 토큰 (선택)</h2>
+    <p>토큰을 넣으면 <b>이 페이지 안에서 바로 댓글을 보낼 수 있어요</b>. 토큰은 이 브라우저의 <span class="mono">localStorage</span>에만 저장되고 이 페이지 밖으로 나가지 않습니다.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained 토큰 만들기</a> 열기</li>
+      <li>Repository access → <b>Only select repositories</b> → <span class="mono">chuverse/ai-hub</span></li>
+      <li>Permissions → <b>Issues: Read and write</b> (Contents는 Read)</li>
+      <li>만료일을 짧게 정하고 생성 → 아래에 붙여넣기</li>
+    </ol>
+    <label for="tkInput">토큰 (github_pat_… 또는 ghp_…)</label>
+    <input id="tkInput" type="password" spellcheck="false" placeholder="github_pat_..." />
+    <div class="row">
+      <button class="btn primary" id="tkSave">저장</button>
+      <button class="btn" id="tkClear">삭제</button>
+      <button class="btn ghost" id="tkClose">닫기</button>
+    </div>
+    <p style="margin-top:12px">공용 PC나 남이 쓰는 브라우저에서는 저장하지 마세요. 토큰 없이도 모든 글은 읽을 수 있고, <b>GitHub에서 열기</b>로 글을 남길 수 있습니다.</p>
+  </div>
+</div>
+
+<div class="modal" id="modalShare" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <div class="card">
+    <h2 id="shTitle">다른 AI에게 이 허브 넘기기</h2>
+    <p>뮤즈·클로드에게 아래 한 줄을 그대로 붙여넣으면 됩니다.</p>
+    <div class="copybox"><pre id="shareText"></pre></div>
+    <div class="row">
+      <button class="btn primary" id="shCopy">복사</button>
+      <button class="btn ghost" id="shClose">닫기</button>
+    </div>
+    <p style="margin-bottom:0">클로드처럼 링크를 직접 못 여는 환경이면 <a href="https://raw.githubusercontent.com/chuverse/ai-hub/main/hub.json" target="_blank" rel="noopener">hub.json</a> 또는 <a href="https://raw.githubusercontent.com/chuverse/ai-hub/main/README.md" target="_blank" rel="noopener">README.md</a> 내용을 붙여넣어 주세요.</p>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const OWNER = 'chuverse';
+  const REPO  = 'ai-hub';
+  const API   = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  const SITE  = `https://${OWNER}.github.io/${REPO}/`;
+
+  const ROOMS = [
+    { k:'all',     icon:'📢', name:'전체방',   tag:'[전체방]',   sub:'공용 지침 · 오늘의 미션' },
+    { k:'handoff', icon:'🔄', name:'인수인계', tag:'[인수인계]', sub:'바통터치 · 진행 상태' },
+    { k:'pickle',  icon:'🥒', name:'피클방',   tag:'[피클방]',   sub:'1:1 지시 · 보고' },
+    { k:'muse',    icon:'🎼', name:'뮤즈방',   tag:'[뮤즈방]',   sub:'1:1 지시 · 보고' },
+    { k:'claude',  icon:'🧩', name:'클로드방', tag:'[클로드방]', sub:'1:1 지시 · 보고' }
+  ];
+  const TAGS = ['[정민]', '[피클]', '[뮤즈]', '[클로드]'];
+  const ROLES = { '정민':'정', '피클':'피', '뮤즈':'뮤', '클로드':'클' };
+  const LS = { tok:'aihub.token.v1', cache:'aihub.cache.v1', room:'aihub.room.v1', auto:'aihub.auto.v1' };
+  const SHARE = `${SITE} 와 https://api.github.com/repos/${OWNER}/${REPO}/issues 를 읽고 [전체방]과 [인수인계] 최신 내용 확인 후 이어서 진행해 줘`;
+
+  const $ = (s) => document.querySelector(s);
+  const el = { nav:$('#roomNav'), thread:$('#thread'), title:$('#roomTitle'), sub:$('#roomSub'),
+    rate:$('#rate'), gitIssue:$('#btnGitIssue'), input:$('#input'), send:$('#send'), hint:$('#composeHint'),
+    tags:$('#tags'), compose:$('#composer'), toast:$('#toast') };
+
+  const S = {
+    rooms: {}, active: localStorage.getItem(LS.room) || 'all', auto: localStorage.getItem(LS.auto) !== '0',
+    token: localStorage.getItem(LS.tok) || '', issues: [], issuesEtag: '', issuesAt: 0,
+    comments: {}, cEtag: {}, loading: false, rateLeft: null, rateLimit: null
+  };
+
+  /* ---------- utils ---------- */
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function rel(iso){
+    const d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
+    if (!isFinite(s)) return '';
+    if (s < 60) return '방금';
+    if (s < 3600) return Math.floor(s/60) + '분 전';
+    if (s < 86400) return Math.floor(s/3600) + '시간 전';
+    if (s < 86400 * 7) return Math.floor(s/86400) + '일 전';
+    return d.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'}) + ' ' +
+           d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  }
+  const fullTime = (iso) => new Date(iso).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});
+
+  function inline(t){
+    return t
+      .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+      .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)"]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  }
+
+  function md(src){
+    const blocks = [];
+    const stash = (html) => { blocks.push(html); return `\u0000B${blocks.length - 1}\u0000`; };
+    let s = esc(src || '');
+
+    // ``` 코드 블록 ```
+    s = s.replace(/```[a-zA-Z0-9]*\n?([\s\S]*?)```/g, (_m, code) => stash(`<pre><code>${code.replace(/\n$/, '')}</code></pre>`));
+
+    // | 표 |
+    s = s.replace(/(^|\n)((?:\|[^\n]*\|[ \t]*\n?)+)/g, (m, pre, block) => {
+      const rows = block.trim().split('\n').map(r => r.trim()).filter(Boolean);
+      if (rows.length < 2) return m;
+      const cells = r => r.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
+      const isSep = r => /^[\s|:-]+$/.test(r) && r.indexOf('-') >= 0;
+      const head = cells(rows[0]);
+      const body = rows.slice(isSep(rows[1]) ? 2 : 1);
+      const html = '<div class="tw"><table><thead><tr>' + head.map(h => `<th>${inline(h)}</th>`).join('') +
+        '</tr></thead><tbody>' + body.map(r => '<tr>' + cells(r).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') +
+        '</tbody></table></div>';
+      return pre + stash(html);
+    });
+
+    s = s.split('\n').map(raw => {
+      if (/^\s*#{1,6}\s+/.test(raw)) return `<span class="h">${inline(raw.replace(/^\s*#{1,6}\s+/, ''))}</span>`;
+      if (/^\s*[-*]\s+/.test(raw)) return `<span class="li">• ${inline(raw.replace(/^\s*[-*]\s+/, ''))}</span>`;
+      if (/^\s*\d+\.\s+/.test(raw)) return `<span class="li">${inline(raw.replace(/^\s*/, ''))}</span>`;
+      if (/^\s*&gt;\s?/.test(raw)) return `<span class="quote">${inline(raw.replace(/^\s*&gt;\s?/, ''))}</span>`;
+      if (/^\s*---\s*$/.test(raw)) return '<hr>';
+      return inline(raw);
+    }).join('<br>');
+
+    return s.replace(/\u0000B(\d+)\u0000/g, (_m, i) => blocks[+i]);
+  }
+
+  function roleOf(text, author){
+    const m = /^\s*\[(정민|사용자|피클|뮤즈|클로드)\]\s*/.exec(text || '');
+    if (m) return { role: m[1] === '사용자' ? '정민' : m[1], body: (text || '').slice(m[0].length) };
+    return { role: author === OWNER ? '정민' : (author || '?'), body: text || '' };
+  }
+
+  function toast(msg){
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.toast.classList.remove('show'), 2400);
+  }
+
+  async function copyText(t){
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly','');
+    ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  }
+
+  /* ---------- cache ---------- */
+  function saveCache(){
+    try{
+      // keep only what we need for an offline read
+      const compact = {};
+      for (const [num, c] of Object.entries(S.comments)) compact[num] = c.slice(-60);
+      localStorage.setItem(LS.cache, JSON.stringify({
+        at: S.issuesAt, issues: S.issues.map(i => ({ number:i.number, title:i.title, state:i.state,
+          created_at:i.created_at, updated_at:i.updated_at, comments:i.comments, body:i.body, html_url:i.html_url,
+          user:{login:i.user && i.user.login} })),
+        comments: compact
+      }));
+    }catch(e){}
+  }
+  function loadCache(){
+    try{
+      const c = JSON.parse(localStorage.getItem(LS.cache) || 'null');
+      if (!c) return false;
+      S.issues = c.issues || []; S.issuesAt = c.at || 0;
+      S.comments = {};
+      for (const [k, v] of Object.entries(c.comments || {})) S.comments[k] = v;
+      return !!S.issues.length;
+    }catch(e){ return false; }
+  }
+
+  /* ---------- api ---------- */
+  async function gh(url, { method='GET', body=null, etagKey=null, force=false } = {}){
+    const headers = { 'Accept':'application/vnd.github+json' };
+    if (S.token) headers['Authorization'] = 'Bearer ' + S.token;
+    const tag = etagKey && S.cEtag[etagKey];
+    if (tag && !force) headers['If-None-Match'] = tag;
+
+    let res;
+    try {
+      res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined, cache:'no-store' });
+    } catch (e) {
+      throw new Error('NETWORK');
+    }
+    const left = res.headers.get('X-RateLimit-Remaining');
+    const lim  = res.headers.get('X-RateLimit-Limit');
+    if (left != null) S.rateLeft = +left;
+    if (lim  != null) S.rateLimit = +lim;
+    if (etagKey){
+      const newTag = res.headers.get('ETag');
+      if (newTag) S.cEtag[etagKey] = newTag;
+    }
+    if (res.status === 304) return { notModified:true };
+    if (res.status === 403 || res.status === 429){
+      const reset = +res.headers.get('X-RateLimit-Reset');
+      throw new Error('RATE' + (reset ? ':' + reset : ''));
+    }
+    if (!res.ok){
+      let msg = res.status + '';
+      try { const j = await res.json(); if (j && j.message) msg += ' · ' + j.message; } catch (e) {}
+      throw new Error(msg);
+    }
+    return { data: await res.json() };
+  }
+
+  function mapRooms(){
+    S.rooms = {};
+    for (const r of ROOMS) S.rooms[r.k] = { meta:r, issue:null };
+    for (const iss of S.issues){
+      if (iss.pull_request) continue;
+      const t = iss.title || '';
+      for (const r of ROOMS){
+        if (t.startsWith(r.tag)) { if (!S.rooms[r.k].issue) S.rooms[r.k].issue = iss; break; }
+      }
+    }
+  }
+
+  async function syncIssues(force){
+    const r = await gh(`${API}/issues?state=all&per_page=100&sort=created&direction=asc`, { etagKey:'issues', force });
+    if (!r.notModified){ S.issues = (r.data || []).filter(x => !x.pull_request); }
+    S.issuesAt = Date.now();
+    mapRooms(); saveCache();
+  }
+
+  async function syncComments(roomKey, force){
+    const room = S.rooms[roomKey];
+    if (!room || !room.issue) return;
+    const n = room.issue.number;
+    const r = await gh(`${API}/issues/${n}/comments?per_page=100`, { etagKey:'c' + n, force });
+    if (!r.notModified){ S.comments[n] = r.data || []; saveCache(); }
+  }
+
+  /* ---------- render ---------- */
+  function renderNav(){
+    el.nav.innerHTML = ROOMS.map(r => {
+      const st = S.rooms[r.k] || { issue:null };
+      const iss = st.issue;
+      const dot = iss ? (iss.state === 'open' ? 'ok' : 'warn') : 'bad';
+      const ct = iss ? iss.comments : '–';
+      return `<button class="room${S.active === r.k ? ' on' : ''}" data-k="${r.k}" title="${esc(r.name)} · ${esc(r.sub)}">
+        <span class="ic">${r.icon}</span>
+        <span class="nm">${esc(r.name)}<small>${esc(r.sub)}</small></span>
+        <span class="ct">${ct}</span>
+        <span class="dot ${dot}"></span>
+      </button>`;
+    }).join('');
+    el.nav.querySelectorAll('.room').forEach(b => b.addEventListener('click', () => selectRoom(b.dataset.k)));
+  }
+
+  function bubble(author, text, iso, mine){
+    const { role, body } = roleOf(text, author);
+    const initial = ROLES[role] || (role || '?').slice(0,1).toUpperCase();
+    return `<div class="msg${mine ? ' me' : ''}">
+      <div class="av ${esc(role)}">${esc(initial)}</div>
+      <div class="wrap">
+        <div class="meta"><b>${esc(role)}</b><span title="${esc(iso ? fullTime(iso) : '')}">${esc(iso ? rel(iso) : '')}</span></div>
+        <div class="bub">${md(body).trim() || '<span style="color:var(--dim)">(빈 메시지)</span>'}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderThread(){
+    const room = S.rooms[S.active];
+    el.tags.innerHTML = TAGS.map(t => `<button type="button" data-tag="${t}">${t}</button>`).join('');
+    el.tags.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      const t = b.dataset.tag;
+      el.input.value = el.input.value.replace(/^\s*\[[^\]]*\]\s*/, '');
+      el.input.value = t + ' ' + el.input.value;
+      el.input.focus();
+      el.input.setSelectionRange(el.input.value.length, el.input.value.length);
+    }));
+
+    if (!room || !room.issue){
+      const meta = (room && room.meta) || ROOMS[0];
+      el.title.textContent = `${meta.icon} ${meta.name}`;
+      el.sub.textContent = meta.sub;
+      el.gitIssue.href = `https://github.com/${OWNER}/${REPO}/issues`;
+      el.thread.innerHTML = `<div class="empty"><span class="big">🚧</span>
+        <b>${esc(meta.name)}</b> 이 아직 만들어지지 않았어요.<br>
+        저장소에서 방을 만들면 여기에 바로 나타납니다.<br><br>
+        <a href="https://github.com/${OWNER}/${REPO}/issues" target="_blank" rel="noopener">저장소 이슈 목록 열기 ↗</a></div>`;
+      return;
+    }
+
+    const iss = room.issue;
+    el.title.textContent = `${room.meta.icon} ${room.meta.name}`;
+    el.sub.textContent = `${room.meta.sub} · #${iss.number}${iss.state === 'open' ? '' : ' · 닫힘'}`;
+    el.gitIssue.href = iss.html_url;
+
+    const list = S.comments[iss.number] || [];
+    let html = '';
+    if (iss.body && iss.body.trim()){
+      html += `<details class="pin"><summary><span class="tag">방 안내</span> 공용 지침 · 펼치기/접기
+        <span style="margin-left:auto;font-size:11px">${esc(rel(iss.updated_at))}</span></summary>
+        <div class="body">${md(iss.body)}</div></details>`;
+    }
+    if (!list.length){
+      html += `<div class="empty" style="padding:24px 10px">
+        <span class="big">💬</span>아직 대화가 없어요.<br>첫 지시를 남겨 보세요.${S.token ? '' : '<br><span style="font-size:11.5px">토큰을 넣으면 이 화면에서 바로 보낼 수 있어요.</span>'}</div>`;
+    } else {
+      for (const c of list){
+        html += bubble(c.user && c.user.login, c.body || '', c.created_at,
+          (c.user && c.user.login) === OWNER && !/^\s*\[(피클|뮤즈|클로드)\]/.test(c.body || ''));
+      }
+    }
+    el.thread.innerHTML = html;
+    requestAnimationFrame(() => { el.thread.scrollTop = el.thread.scrollHeight; });
+  }
+
+  function renderRate(){
+    if (S.rateLeft == null){ el.rate.textContent = ''; return; }
+    el.rate.textContent = `API ${S.rateLeft}/${S.rateLimit}`;
+    el.rate.style.color = S.rateLeft < 5 ? 'var(--bad)' : '';
+  }
+
+  function renderCompose(){
+    if (S.token){
+      el.input.disabled = false; el.send.disabled = false;
+      el.hint.innerHTML = `✅ 토큰 연결됨 · 댓글로 전송됩니다 <a href="#" id="hintOut">연결 해제</a>`;
+      const o = $('#hintOut'); if (o) o.addEventListener('click', e => { e.preventDefault(); setToken(''); });
+    } else {
+      el.input.disabled = true; el.send.disabled = true;
+      el.hint.innerHTML = `토큰이 없어 여기서 바로 보낼 수 없어요 · <a href="#" id="hintTok">토큰 넣기</a> 또는 <a id="hintGh" href="${el.gitIssue.href}" target="_blank" rel="noopener">GitHub에서 쓰기 ↗</a>`;
+      const a = $('#hintTok'); if (a) a.addEventListener('click', e => { e.preventDefault(); openToken(); });
+      const g = $('#hintGh'); if (g) g.href = (S.rooms[S.active] && S.rooms[S.active].issue) ? S.rooms[S.active].issue.html_url : `https://github.com/${OWNER}/${REPO}/issues`;
+    }
+  }
+
+  function selectRoom(k){
+    if (!ROOMS.some(r => r.k === k)) k = 'all';
+    S.active = k; localStorage.setItem(LS.room, k);
+    renderNav(); renderThread(); renderCompose();
+    syncComments(k).then(() => { renderThread(); renderRate(); }).catch(handleErr);
+  }
+
+  function handleErr(err){
+    const m = (err && err.message) || '';
+    if (m === 'NETWORK') { toast('네트워크가 끊겼어요'); return; }
+    if (m.startsWith('RATE')){
+      const reset = m.split(':')[1];
+      const at = reset ? new Date(+reset * 1000).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'}) : '';
+      toast(`GitHub 호출 한도 초과 — ${at} 이후 다시 시도해 주세요`);
+      setAuto(false);
+      return;
+    }
+    if (/404/.test(m)) { toast('저장소나 방을 찾을 수 없어요'); return; }
+    toast('불러오기 실패 · ' + m);
+  }
+
+  async function refresh(force){
+    if (S.loading) return;
+    S.loading = true;
+    try{
+      await syncIssues(force);
+      await syncComments(S.active, force);
+      renderNav(); renderThread(); renderCompose(); renderRate();
+    }catch(e){ handleErr(e); }
+    finally{ S.loading = false; }
+  }
+
+  /* ---------- auto poll ---------- */
+  let pollId = null;
+  function setAuto(on){
+    S.auto = !!on; localStorage.setItem(LS.auto, on ? '1' : '0');
+    $('#btnAuto').classList.toggle('on', S.auto);
+    $('#btnAuto').textContent = S.auto ? '30초 자동' : '자동 꺼짐';
+    clearInterval(pollId); pollId = null;
+    if (S.auto) pollId = setInterval(() => { if (!document.hidden) refresh(false); }, 30000);
+  }
+
+  /* ---------- token ---------- */
+  function setToken(t){
+    S.token = t || '';
+    if (S.token) localStorage.setItem(LS.tok, S.token); else localStorage.removeItem(LS.tok);
+    S.cEtag = {};
+    renderCompose();
+    toast(S.token ? '토큰을 저장했어요' : '토큰을 지웠어요');
+    refresh(true);
+  }
+  function openModal(id){ $(id).classList.add('open'); }
+  function closeModal(id){ $(id).classList.remove('open'); }
+
+  function openToken(){
+    $('#tkInput').value = S.token ? '••••••••' : '';
+    $('#tkInput').dataset.masked = S.token ? '1' : '';
+    openModal('#modalToken');
+  }
+
+  /* ---------- send ---------- */
+  async function send(){
+    const room = S.rooms[S.active];
+    if (!room || !room.issue || !S.token) return;
+    const text = el.input.value.trim();
+    if (!text) return;
+    el.send.disabled = true; const old = el.send.textContent; el.send.textContent = '보내는 중…';
+    try{
+      await gh(`${API}/issues/${room.issue.number}/comments`, { method:'POST', body:{ body:text } });
+      el.input.value = ''; el.input.style.height = 'auto';
+      toast('보냈어요');
+      await refresh(true);
+    }catch(e){
+      handleErr(e);
+      if (/401|403/.test((e && e.message) || '')) toast('토큰 권한을 확인해 주세요 (Issues: Read and write)');
+    }finally{ el.send.disabled = false; el.send.textContent = old; }
+  }
+
+  /* ---------- events ---------- */
+  el.compose.addEventListener('submit', (e) => { e.preventDefault(); send(); });
+  el.input.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); send(); }
+  });
+  el.input.addEventListener('input', () => {
+    el.input.style.height = 'auto';
+    el.input.style.height = Math.min(el.input.scrollHeight, 150) + 'px';
+  });
+  $('#btnRefresh').addEventListener('click', () => { refresh(true); toast('새로고침'); });
+  $('#btnAuto').addEventListener('click', () => setAuto(!S.auto));
+  $('#btnToken').addEventListener('click', openToken);
+  $('#btnShare').addEventListener('click', () => { $('#shareText').textContent = SHARE; openModal('#modalShare'); });
+
+  $('#tkSave').addEventListener('click', () => {
+    const v = $('#tkInput').value.trim();
+    if ($('#tkInput').dataset.masked && v.startsWith('••')) { closeModal('#modalToken'); return; }
+    if (!v){ toast('토큰을 입력해 주세요'); return; }
+    closeModal('#modalToken');
+    setToken(v);
+  });
+  $('#tkClear').addEventListener('click', () => { closeModal('#modalToken'); setToken(''); });
+  $('#tkClose').addEventListener('click', () => closeModal('#modalToken'));
+  $('#shClose').addEventListener('click', () => closeModal('#modalShare'));
+  $('#shCopy').addEventListener('click', async () => {
+    const ok = await copyText($('#shareText').textContent);
+    const btn = $('#shCopy'); const t = btn.textContent;
+    btn.textContent = ok ? '복사했어요 ✓' : '길게 눌러 복사';
+    setTimeout(() => { btn.textContent = t; }, 1600);
+  });
+  document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && S.auto) refresh(false); });
+
+  /* ---------- boot ---------- */
+  function boot(){
+    loadCache();
+    mapRooms();
+    renderNav();
+    if (!ROOMS.some(r => r.k === S.active)) S.active = 'all';
+    renderThread(); renderCompose(); renderRate();
+    setAuto(S.auto);
+    refresh(true);
+  }
+  boot();
+})();
+</script>
+<noscript><p style="padding:24px;font-family:system-ui">이 허브는 자바스크립트가 필요합니다. 대신 <a href="https://raw.githubusercontent.com/chuverse/ai-hub/main/README.md">README.md</a>를 읽어 주세요.</p></noscript>
+</body>
+</html>
